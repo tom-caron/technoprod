@@ -1,0 +1,24 @@
+{
+  "name": "LS_AzureSqlDatabase",
+  "properties": {
+    "type": "AzureSqlDatabase",
+    "annotations": [],
+    "typeProperties": {
+      "connectionString": "Integrated Security=False;Encrypt=True;Connection Timeout=30;Data Source=@{linkedService().server};Initial Catalog=@{linkedService().database}",
+      "userName": "@{linkedService().user}",
+      "password": {
+        "type": "AzureKeyVaultSecret",
+        "store": {
+          "referenceName": "LS_KeyVault",
+          "type": "LinkedServiceReference"
+        },
+        "secretName": "sql-admin-password"
+      }
+    },
+    "parameters": {
+      "server": { "type": "String" },
+      "database": { "type": "String" },
+      "user": { "type": "String" }
+    }
+  }
+}

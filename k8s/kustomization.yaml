@@ -1,0 +1,7 @@
+resources:
+  - 00-namespace.yaml
+  - 01-configmap.yaml
+  - 03-redis.yaml
+  - 04-api.yaml
+  - 05-frontend.yaml
+  - 06-ingress.yaml

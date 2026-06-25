@@ -1,0 +1,73 @@
+name: Build and Deploy TechShop
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_TAG: v1.0.0
+      K8S_NAMESPACE: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Login to ACR
+        run: az acr login --name "${{ secrets.ACR_NAME }}"
+
+      - name: Build and push API
+        run: |
+          docker build -t "${{ secrets.ACR_LOGIN_SERVER }}/techshop-api:${IMAGE_TAG}" apps/api
+          docker push "${{ secrets.ACR_LOGIN_SERVER }}/techshop-api:${IMAGE_TAG}"
+
+      - name: Build and push Frontend
+        run: |
+          docker build -t "${{ secrets.ACR_LOGIN_SERVER }}/techshop-frontend:${IMAGE_TAG}" apps/frontend
+          docker push "${{ secrets.ACR_LOGIN_SERVER }}/techshop-frontend:${IMAGE_TAG}"
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group "${{ secrets.AKS_RG }}" \
+            --name "${{ secrets.AKS_NAME }}" \
+            --overwrite-existing
+
+      - name: Install NGINX Ingress Controller
+        run: |
+          helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+          helm repo update
+          helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+            --namespace ingress-nginx \
+            --create-namespace
+
+      - name: Apply Kubernetes manifests
+        env:
+          ACR_LOGIN_SERVER: ${{ secrets.ACR_LOGIN_SERVER }}
+          SERVICE_BUS_CONNECTION_STRING: ${{ secrets.SERVICE_BUS_CONNECTION_STRING }}
+          SQL_CONNECTION_STRING: ${{ secrets.SQL_CONNECTION_STRING }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          kubectl apply -f k8s/00-namespace.yaml
+          kubectl apply -f k8s/01-configmap.yaml
+          kubectl create secret generic techshop-secrets \
+            --namespace production \
+            --from-literal=DB_PASSWORD="$DB_PASSWORD" \
+            --from-literal=SERVICE_BUS_CONNECTION_STRING="$SERVICE_BUS_CONNECTION_STRING" \
+            --from-literal=SQL_CONNECTION_STRING="$SQL_CONNECTION_STRING" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -f k8s/03-redis.yaml
+          envsubst < k8s/04-api.yaml | kubectl apply -f -
+          envsubst < k8s/05-frontend.yaml | kubectl apply -f -
+          kubectl apply -f k8s/06-ingress.yaml
+          kubectl rollout status deployment/techshop-api -n production
+          kubectl rollout status deployment/techshop-frontend -n production

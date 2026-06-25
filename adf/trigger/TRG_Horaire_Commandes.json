@@ -1,0 +1,25 @@
+{
+  "name": "TRG_Horaire_Commandes",
+  "properties": {
+    "annotations": [],
+    "runtimeState": "Started",
+    "pipelines": [
+      {
+        "pipelineReference": {
+          "referenceName": "PL_Commandes_Quotidien",
+          "type": "PipelineReference"
+        },
+        "parameters": {}
+      }
+    ],
+    "type": "ScheduleTrigger",
+    "typeProperties": {
+      "recurrence": {
+        "frequency": "Hour",
+        "interval": 1,
+        "startTime": "2026-06-25T00:00:00Z",
+        "timeZone": "UTC"
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "name": "DF_CommandesPremium",
+  "properties": {
+    "type": "MappingDataFlow",
+    "typeProperties": {
+      "sources": [
+        {
+          "dataset": {
+            "referenceName": "DS_SQL_Commandes",
+            "type": "DatasetReference"
+          },
+          "name": "SourceCommandes"
+        }
+      ],
+      "sinks": [
+        {
+          "dataset": {
+            "referenceName": "DS_ADLS_Commandes_Parquet",
+            "type": "DatasetReference"
+          },
+          "name": "SinkParquet"
+        }
+      ],
+      "transformations": [
+        { "name": "FiltreMontant" },
+        { "name": "CategorieCommande" }
+      ],
+      "scriptLines": [
+        "source(output(",
+        "          id as string,",
+        "          client_id as string,",
+        "          montant as decimal(10,2),",
+        "          statut as string,",
+        "          date_creation as timestamp",
+        "     ),",
+        "     allowSchemaDrift: true,",
+        "     validateSchema: false,",
+        "     query: 'SELECT id, client_id, montant, statut, date_creation FROM dbo.commandes WHERE statut = ''traite''') ~> SourceCommandes",
+        "SourceCommandes filter(montant > 50) ~> FiltreMontant",
+        "FiltreMontant derive(categorie = iif(montant > 200, 'premium', 'standard')) ~> CategorieCommande",
+        "CategorieCommande sink(allowSchemaDrift: true, validateSchema: false, format: 'parquet') ~> SinkParquet"
+      ]
+    }
+  }
+}

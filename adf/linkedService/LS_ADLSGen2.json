@@ -1,0 +1,17 @@
+{
+  "name": "LS_ADLSGen2",
+  "properties": {
+    "type": "AzureBlobFS",
+    "annotations": [],
+    "typeProperties": {
+      "url": "https://@{linkedService().account}.dfs.core.windows.net/"
+    },
+    "parameters": {
+      "account": { "type": "String" }
+    },
+    "connectVia": {
+      "referenceName": "AutoResolveIntegrationRuntime",
+      "type": "IntegrationRuntimeReference"
+    }
+  }
+}

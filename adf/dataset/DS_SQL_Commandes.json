@@ -1,0 +1,21 @@
+{
+  "name": "DS_SQL_Commandes",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "LS_AzureSqlDatabase",
+      "type": "LinkedServiceReference",
+      "parameters": {
+        "server": "<sql-server>.database.windows.net",
+        "database": "techshopdb",
+        "user": "sqladminuser"
+      }
+    },
+    "annotations": [],
+    "type": "AzureSqlTable",
+    "schema": [],
+    "typeProperties": {
+      "schema": "dbo",
+      "table": "commandes"
+    }
+  }
+}

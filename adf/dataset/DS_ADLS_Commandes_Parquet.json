@@ -1,0 +1,23 @@
+{
+  "name": "DS_ADLS_Commandes_Parquet",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "LS_ADLSGen2",
+      "type": "LinkedServiceReference",
+      "parameters": {
+        "account": "<adls-account-name>"
+      }
+    },
+    "annotations": [],
+    "type": "Parquet",
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "techshop",
+        "folderPath": "processed/commandes"
+      },
+      "compressionCodec": "snappy"
+    },
+    "schema": []
+  }
+}

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: techshop-config
+  namespace: production
+data:
+  ENV: "production"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  SERVICE_BUS_QUEUE_NAME: "commandes"
